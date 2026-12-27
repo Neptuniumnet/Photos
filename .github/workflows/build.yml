@@ -66,7 +66,7 @@ jobs:
 
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "${apks[@]}" --clobber
-            gh release edit "$tag" --title "$title" --prerelease="$prerelease" --latest=false --target "${GITHUB_SHA}"
+            gh release edit "$tag" --title "$title" --notes "Automated build from ${GITHUB_SHA}" --prerelease="$prerelease" --latest=false --target "${GITHUB_SHA}"
           else
             if [ "$prerelease" = "true" ]; then
               gh release create "$tag" "${apks[@]}" --title "$title" --notes "Automated build from ${GITHUB_SHA}" --prerelease --target "${GITHUB_SHA}" --latest=false
