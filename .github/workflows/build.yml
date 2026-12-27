@@ -2,8 +2,15 @@ name: Build Android App
 
 on:
   push:
+    branches:
+      - main
+    tags:
+      - 'v*'
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -33,3 +40,37 @@ jobs:
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      - name: Publish APKs to GitHub Release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk)
+          if [ ${#apks[@]} -eq 0 ]; then
+            echo "No APKs found to upload" >&2
+            exit 1
+          fi
+
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            tag="${GITHUB_REF_NAME}"
+            title="${GITHUB_REF_NAME}"
+            prerelease="false"
+          else
+            tag="latest"
+            title="Latest build"
+            prerelease="true"
+          fi
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${apks[@]}" --clobber
+            gh release edit "$tag" --title "$title" --prerelease="$prerelease" --latest=false --target "${GITHUB_SHA}"
+          else
+            if [ "$prerelease" = "true" ]; then
+              gh release create "$tag" "${apks[@]}" --title "$title" --notes "Automated build from ${GITHUB_SHA}" --prerelease --target "${GITHUB_SHA}" --latest=false
+            else
+              gh release create "$tag" "${apks[@]}" --title "$title" --generate-notes --target "${GITHUB_SHA}"
+            fi
+          fi
