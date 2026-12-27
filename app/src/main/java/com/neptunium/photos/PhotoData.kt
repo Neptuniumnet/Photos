@@ -1,11 +1,13 @@
 package com.neptunium.photos
 
 import android.Manifest
+import android.content.ContentResolver
 import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.MediaStore
 import org.json.JSONObject
 import java.util.UUID
@@ -165,7 +167,14 @@ private fun queryCollection(context: Context, baseUri: Uri, video: Boolean, incl
         if (video) MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
         else MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL)
     } else baseUri
-    val collection = if (Build.VERSION.SDK_INT >= 30 && includeTrash) MediaStore.setIncludeTrashed(external) else external
+    val collection = external
+    val queryArgs = if (Build.VERSION.SDK_INT >= 30 && includeTrash) {
+        Bundle().apply {
+            putInt(MediaStore.QUERY_ARG_MATCH_TRASHED, MediaStore.MATCH_INCLUDE)
+            putStringArray(ContentResolver.QUERY_ARG_SORT_COLUMNS, arrayOf(MediaStore.MediaColumns.DATE_ADDED))
+            putInt(ContentResolver.QUERY_ARG_SORT_DIRECTION, ContentResolver.QUERY_SORT_DIRECTION_DESCENDING)
+        }
+    } else null
     val projection = buildList {
         add(MediaStore.MediaColumns._ID)
         add(MediaStore.MediaColumns.DISPLAY_NAME)
@@ -181,7 +190,12 @@ private fun queryCollection(context: Context, baseUri: Uri, video: Boolean, incl
     }.toTypedArray()
     val rows = mutableListOf<MediaItem>()
     try {
-        context.contentResolver.query(collection, projection, null, null, "${MediaStore.MediaColumns.DATE_ADDED} DESC")?.use { cursor ->
+        val cursor = if (queryArgs != null) {
+            context.contentResolver.query(collection, projection, queryArgs, null)
+        } else {
+            context.contentResolver.query(collection, projection, null, null, "${MediaStore.MediaColumns.DATE_ADDED} DESC")
+        }
+        cursor?.use { cursor ->
             val idCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
             val nameCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
             val mimeCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.MIME_TYPE)
