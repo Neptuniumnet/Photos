@@ -1133,7 +1133,7 @@ class MainActivity : ComponentActivity() {
         Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
             Box(Modifier.fillMaxSize().background(Color.Black)) {
                 if (item.isVideo) {
-                    AndroidView(factory = { viewContext ->
+                    AndroidView(factory = { viewContext: android.content.Context ->
                         VideoView(viewContext).apply {
                             val controller = MediaController(viewContext)
                             controller.setAnchorView(this)
@@ -1145,7 +1145,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                     }, modifier = Modifier.fillMaxSize(), key = item.uri,
-                    onRelease = { view -> view.stopPlayback() })
+                    onRelease = { view: android.view.View -> view.stopPlayback() })
                 } else {
                     AsyncImage(item.uri, item.name, Modifier.fillMaxSize()
                         .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y, transformOrigin = TransformOrigin.Center)
