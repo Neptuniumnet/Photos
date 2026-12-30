@@ -1,6 +1,39 @@
 # Photos
 
-Photos is a free, open-source Android gallery by Neptunium. Its monochrome interface uses dotted display headings, pill filters and rounded cards while keeping photos front and center.
+Photos is a free, open-source Android gallery by Neptunium, redesigned around the **Nothing OS / nothing.in** look:
+AMOLED-black surfaces, frosted-glass cards, pill controls, dot-matrix NDot headings, and Nothing's **Ntype 82 Mono** /
+**Ntype 82** / **NDot** fonts — keeping photos front and center with no "Google" Material look.
+
+## Nothing design & fonts
+
+Nothing's real font files are bundled from [xeji01/nothingfont](https://github.com/xeji01/nothingfont):
+
+- `NType82Mono-Regular.otf` → `res/font/ntype82_mono.xml` (UI / body)
+- `NType82-Regular.otf` → `res/font/ntype82.xml` (headlines)
+- `Ndot55-Regular.otf` → `res/font/ndot.xml` (dot-matrix display)
+- `LetteraMonoLL-Regular.otf` → `res/font/lettera_mono.xml` (secondary mono)
+
+They load via `NothingFonts.kt` and `res/font/*.xml` — no extra steps needed.
+
+App icon + outline logo are taken from `photos.png` / `photos logo.png` (mipmap + drawable).
+
+## Features
+
+- Photos / Albums / **Stack** / Settings navigation
+- Stack: Material You-style heap of recent photos — flick through, tap to open
+- Custom albums (organization only, originals stay put) with **customizable shapes**: Rounded, Pill, Square, Squircle
+- Favorites, screenshots, videos, recent, trash (Android media trash)
+- Select all / deselect all in multi-selection
+- Pinch-zoom viewer, swipe to next/prev, media details, share
+- Settings: theme (AMOLED/light/dark/system), accent colour, grid columns, spacing, album shape, dot-matrix headings
+- Local by design — no uploads, no analytics
+
+## Bug fixes
+
+- Media permission now requires both images + video (API 33+) before showing the full library
+- Fixed picker contract type mismatch that crashed the photo picker
+- Viewer video leak fixed (`VideoView` keys on URI, stops playback on disposal)
+- Viewer crash guard when the viewed item leaves the list
 
 ## Build
 

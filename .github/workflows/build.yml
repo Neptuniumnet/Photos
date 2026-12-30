@@ -32,7 +32,7 @@ jobs:
       - name: Build APKs
         run: ./gradlew assembleDebug assembleRelease --no-daemon --stacktrace
 
-      - name: Upload APK artifacts
+      - name: Upload APK artifacts (workflow run)
         uses: actions/upload-artifact@v4
         with:
           name: photos-apks-${{ github.ref_name }}-${{ github.sha }}
@@ -40,6 +40,19 @@ jobs:
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      - name: Extract changelog section
+        id: changelog
+        run: |
+          # Capture the "## Unreleased" section (everything until the next "## " heading)
+          awk '/^## Unreleased/{p=1; next} /^## /{p=0} p' CHANGELOG.md > /tmp/opencode/release-notes.md || true
+          if [ ! -s /tmp/opencode/release-notes.md ]; then
+            echo "Automated build from ${GITHUB_SHA}" > /tmp/opencode/release-notes.md
+          fi
+          # Escape for GitHub Actions env (newlines -> %0A, % -> %25, \r -> %0D)
+          notes="$(sed -e 's/%/%25/g' -e $'s/\r/%0D/g' -e $'s/\n/%0A/g' /tmp/opencode/release-notes.md)"
+          echo "notes=${notes}" >> "$GITHUB_OUTPUT"
+          echo "notes_file=/tmp/opencode/release-notes.md" >> "$GITHUB_OUTPUT"
 
       - name: Publish APKs to GitHub Release
         if: github.event_name == 'push'
@@ -54,6 +67,8 @@ jobs:
             exit 1
           fi
 
+          NOTES_FILE="${{ steps.changelog.outputs.notes_file }}"
+
           if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
             tag="${GITHUB_REF_NAME}"
             title="${GITHUB_REF_NAME}"
@@ -64,13 +79,33 @@ jobs:
             prerelease="true"
           fi
 
+          # Build release notes body from changelog section
+          if [ -s "$NOTES_FILE" ]; then
+            NOTES_BODY="$(cat "$NOTES_FILE")"
+          else
+            NOTES_BODY="Automated build from ${GITHUB_SHA}"
+          fi
+
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "${apks[@]}" --clobber
-            gh release edit "$tag" --title "$title" --notes "Automated build from ${GITHUB_SHA}" --prerelease="$prerelease" --latest=false --target "${GITHUB_SHA}"
+            gh release edit "$tag" \
+              --title "$title" \
+              --notes "$NOTES_BODY" \
+              --prerelease="$prerelease" \
+              --latest=false \
+              --target "${GITHUB_SHA}"
           else
             if [ "$prerelease" = "true" ]; then
-              gh release create "$tag" "${apks[@]}" --title "$title" --notes "Automated build from ${GITHUB_SHA}" --prerelease --target "${GITHUB_SHA}" --latest=false
+              gh release create "$tag" "${apks[@]}" \
+                --title "$title" \
+                --notes "$NOTES_BODY" \
+                --prerelease \
+                --target "${GITHUB_SHA}" \
+                --latest=false
             else
-              gh release create "$tag" "${apks[@]}" --title "$title" --generate-notes --target "${GITHUB_SHA}"
+              gh release create "$tag" "${apks[@]}" \
+                --title "$title" \
+                --notes "$NOTES_BODY" \
+                --target "${GITHUB_SHA}"
             fi
           fi

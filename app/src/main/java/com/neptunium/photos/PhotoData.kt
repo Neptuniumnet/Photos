@@ -47,6 +47,7 @@ data class AppSettings(
     val autoPlayVideos: Boolean = false,
     val rememberAlbum: Boolean = true,
     val dotDisplay: Boolean = true,
+    val albumShape: String = "rounded",
 )
 
 class PhotosStore(context: Context) {
@@ -65,6 +66,7 @@ class PhotosStore(context: Context) {
         autoPlayVideos = preferences.getBoolean("autoplay_videos", false),
         rememberAlbum = preferences.getBoolean("remember_album", true),
         dotDisplay = preferences.getBoolean("dot_display", true),
+        albumShape = preferences.getString("album_shape", "rounded") ?: "rounded",
     )
 
     fun saveSettings(settings: AppSettings) {
@@ -81,6 +83,7 @@ class PhotosStore(context: Context) {
             .putBoolean("autoplay_videos", settings.autoPlayVideos)
             .putBoolean("remember_album", settings.rememberAlbum)
             .putBoolean("dot_display", settings.dotDisplay)
+            .putString("album_shape", settings.albumShape)
             .apply()
     }
 
@@ -144,12 +147,22 @@ fun readPermissions(): Array<String> = when {
     else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
 }
 
+/** Full MediaStore library access: requires both image and video permissions (API 33+). */
+fun hasMediaStoreAccess(context: Context): Boolean = when {
+    Build.VERSION.SDK_INT >= 33 -> listOf(
+        Manifest.permission.READ_MEDIA_IMAGES,
+        Manifest.permission.READ_MEDIA_VIDEO,
+    ).all { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+    else -> context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+}
+
+/** The user has granted enough access to show at least picked/selected media. */
 fun hasMediaAccess(context: Context): Boolean = when {
     Build.VERSION.SDK_INT >= 34 -> listOf(
         Manifest.permission.READ_MEDIA_IMAGES,
         Manifest.permission.READ_MEDIA_VIDEO,
         Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
-    ).any { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
+    ).any { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED } || hasMediaStoreAccess(context)
     Build.VERSION.SDK_INT >= 33 -> listOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO)
         .any { context.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
     else -> context.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
