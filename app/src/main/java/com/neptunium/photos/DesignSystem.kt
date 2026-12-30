@@ -24,11 +24,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.graphics.LinearGradient
-import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.layer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -185,7 +182,7 @@ fun NDotText(
     )
 }
 
-/** Frosted-glass card. Uses a real blur on API 31+, translucent glass otherwise. */
+/** Frosted-glass card. Simulated blur via translucent surface + thin border (Nothing look, all APIs). */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
@@ -193,16 +190,8 @@ fun GlassCard(
     blur: Boolean = true,
     content: @Composable () -> Unit,
 ) {
-    val blurModifier = if (blur && Build.VERSION.SDK_INT >= 31) {
-        Modifier.layer {
-            if (Build.VERSION.SDK_INT >= 31) {
-                renderEffect = RenderEffect.createBlur(14f, 14f, android.graphics.Shader.TileMode.CLAMP)
-            }
-        }
-    } else Modifier
     Box(
         modifier = modifier
-            .then(blurModifier)
             .clip(RoundedCornerShape(PhotosSpacing.Radius))
             .background(colors.surface.copy(alpha = 0.42f), shape = RoundedCornerShape(PhotosSpacing.Radius))
             .border(
@@ -218,7 +207,6 @@ fun GlassCard(
 }
 
 /** Simpler glass surface (no clip) for full-screen chrome. */
-@Composable
 @Composable
 fun GlassSurface(
     modifier: Modifier = Modifier,
