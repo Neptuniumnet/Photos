@@ -1138,7 +1138,7 @@ class MainActivity : ComponentActivity() {
                                 if (settings.autoPlayVideos) start()
                             }
                         }
-                    }, modifier = Modifier.fillMaxSize(), key = item.uri)
+                    }, modifier = Modifier.fillMaxSize())
                 } else {
                     AsyncImage(item.uri, item.name, Modifier.fillMaxSize()
                         .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y, transformOrigin = TransformOrigin.Center)

@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -175,8 +174,7 @@ fun GlassCard(
                 1.dp,
                 colors.border,
                 RoundedCornerShape(PhotosSpacing.Radius),
-            )
-            .layer { },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         content()
