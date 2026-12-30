@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -32,7 +33,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
-import androidx.compose.ui.layer.layer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -44,32 +44,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 
-/** Material You-style album shape options. */
-object AlbumShape {
-    val Rounded = "rounded"
-    val Pill = "pill"
-    val Square = "square"
-    val Squircle = "squircle"
-    val all = listOf(Rounded to "Rounded", Pill to "Pill", Square to "Square", Squircle to "Squircle")
-
-    fun shapeFor(key: String): Shape = when (key) {
-        Pill -> CircleShape
-        Square -> RoundedCornerShape(0.dp)
-        Squircle -> RoundedCornerShape(12.dp)
-        else -> RoundedCornerShape(PhotosSpacing.Radius) // Rounded
-    }
-}
-
-/**
- * Nothing-inspired design system.
- *
- * Colours: AMOLED black background, frosted-glass dark surfaces, high-contrast white text.
- * Fonts:   Ntype 82 Mono (UI / body), Ntype 82 (headlines), NDot (dot-matrix display headings).
- *
- * The "Google" Material look is replaced by Nothing's glass cards, pill controls and dot-matrix
- * typography. Frosted glass is simulated with translucent layers + a thin border (works on every
- * API); on API 31+ a real RenderEffect blur is layered underneath.
- */
 data class PhotosColors(
     val background: Color,
     val surface: Color,
@@ -203,7 +177,7 @@ fun GlassCard(
                 colors.border,
                 RoundedCornerShape(PhotosSpacing.Radius),
             )
-            .layer(filterQuality = FilterQuality.High),
+            .layer { },
         contentAlignment = Alignment.Center,
     ) {
         content()
@@ -305,7 +279,7 @@ fun NothingPill(
     enabled: Boolean = true,
     colors: PhotosColors,
     selected: Boolean = false,
-    content: @Composable RowScope.() -> Unit,
+    content: @Composable RowScope.() -> Unit = {},
 ) {
     Box(
         modifier = modifier
@@ -341,8 +315,8 @@ fun NothingIconButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     colors: PhotosColors,
-    content: @Composable () -> Unit,
     size: Dp = 44.dp,
+    content: @Composable RowScope.() -> Unit = {},
 ) {
     Box(
         modifier = modifier
@@ -372,4 +346,20 @@ fun SectionHeading(title: String, colors: PhotosColors) {
         style = NothingTypography.SectionLabel,
         modifier = Modifier.padding(top = 4.dp, bottom = 2.dp),
     )
+}
+
+/** Material You-style album shape options. */
+object AlbumShape {
+    val Rounded = "rounded"
+    val Pill = "pill"
+    val Square = "square"
+    val Squircle = "squircle"
+    val all = listOf(Rounded to "Rounded", Pill to "Pill", Square to "Square", Squircle to "Squircle")
+
+    fun shapeFor(key: String): Shape = when (key) {
+        Pill -> CircleShape
+        Square -> RoundedCornerShape(0.dp)
+        Squircle -> RoundedCornerShape(12.dp)
+        else -> RoundedCornerShape(PhotosSpacing.Radius) // Rounded
+    }
 }
