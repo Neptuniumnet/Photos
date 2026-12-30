@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -279,7 +278,7 @@ fun NothingPill(
     enabled: Boolean = true,
     colors: PhotosColors,
     selected: Boolean = false,
-    content: @Composable RowScope.() -> Unit = {},
+    content: @Composable () -> Unit = {},
 ) {
     Box(
         modifier = modifier
@@ -316,7 +315,7 @@ fun NothingIconButton(
     enabled: Boolean = true,
     colors: PhotosColors,
     size: Dp = 44.dp,
-    content: @Composable RowScope.() -> Unit = {},
+    content: @Composable () -> Unit = {},
 ) {
     Box(
         modifier = modifier

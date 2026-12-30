@@ -33,6 +33,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.Shape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -53,9 +54,15 @@ import androidx.compose.foundation.gestures.transformable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextAlign
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -286,7 +293,6 @@ class MainActivity : ComponentActivity() {
 
         MaterialTheme(colorScheme = colors.material()) {
             Column(Modifier.fillMaxSize().background(colors.background)) {
-                // Top bar (always visible, glass)
                 if (viewer == null) {
                     NothingAppBar(
                         title = when (destination) {
@@ -427,8 +433,7 @@ class MainActivity : ComponentActivity() {
                         }
                         Destination.STACK -> {
                             NothingStackContent(allMedia.filterNot { it.trashed }, settings, colors,
-                                onOpen = { item -> viewer = item },
-                                onDismiss = { /* removed from stack view handled by viewer */ })
+                                onOpen = { item -> viewer = item })
                         }
                         Destination.SETTINGS -> NothingSettingsContent(settings, colors, onUpdate = ::updateSettings, onRepo = {
                             runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/neptuniumnet/photos"))) }
@@ -436,7 +441,6 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                // Bottom nav (Nothing glass pill)
                 if (viewer == null && albumTarget == null && selectedUris.isEmpty()) {
                     NothingBottomNavigation(destination, colors) { destination = it }
                 }
@@ -477,7 +481,6 @@ class MainActivity : ComponentActivity() {
         LaunchedEffect(toast) { toast?.let { snackbarHost.showSnackbar(it); toast = null } }
     }
 
-    // ── Nothing top app bar ──
     @Composable
     private fun NothingAppBar(
         title: String, colors: PhotosColors, dotDisplay: Boolean,
@@ -533,7 +536,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // ── Nothing filter row ──
     @Composable
     private fun NothingFilterRow(selected: GalleryFilter, colors: PhotosColors, onSelect: (GalleryFilter) -> Unit) {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -552,7 +554,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // ── Nothing bottom navigation ──
     @Composable
     private fun NothingBottomNavigation(destination: Destination, colors: PhotosColors, onSelect: (Destination) -> Unit) {
         val navItems = listOf(
@@ -590,7 +591,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // ── Nothing permission card ──
     @Composable
     private fun NothingPermissionCard(colors: PhotosColors, onRequest: () -> Unit, onPick: () -> Unit) {
         GlassCard(modifier = Modifier.fillMaxSize().padding(32.dp), colors = colors) {
@@ -600,7 +600,7 @@ class MainActivity : ComponentActivity() {
                 MonoText("YOUR PHOTOS STAY HERE", color = colors.foreground, style = NothingTypography.SectionLabel)
                 Spacer(Modifier.height(8.dp))
                 MonoText("Allow access to show your local photos and videos. Photos does not upload your library.",
-                    color = colors.secondary, style = NothingTypography.BodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
+                    color = colors.secondary, style = NothingTypography.BodySmall, textAlign = TextAlign.Center, maxLines = 2)
                 Spacer(Modifier.height(16.dp))
                 NothingPill(onClick = onRequest, colors = colors) { MonoText("CHOOSE ACCESS", color = Color(0xFF000000)) }
                 Spacer(Modifier.height(8.dp))
@@ -609,7 +609,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // ── Nothing empty gallery ──
     @Composable
     private fun NothingEmptyGallery(filter: GalleryFilter, colors: PhotosColors, onAdd: () -> Unit) {
         GlassCard(modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 24.dp), colors = colors) {
@@ -619,7 +618,7 @@ class MainActivity : ComponentActivity() {
                 Spacer(Modifier.height(7.dp))
                 MonoText(if (filter == GalleryFilter.TRASH) "Items moved here can be restored or permanently deleted."
                     else "Your camera roll is quiet. Pick a photo to bring it in.",
-                    color = colors.secondary, style = NothingTypography.BodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
+                    color = colors.secondary, style = NothingTypography.BodySmall, textAlign = TextAlign.Center, maxLines = 2)
                 if (filter != GalleryFilter.TRASH) {
                     Spacer(Modifier.height(14.dp))
                     NothingPill(onClick = onAdd, colors = colors, selected = true) { MonoText("CHOOSE PHOTOS", color = Color(0xFF000000)) }
@@ -635,14 +634,13 @@ class MainActivity : ComponentActivity() {
                 MonoText("THIS ALBUM IS EMPTY", color = colors.foreground, style = NothingTypography.SectionLabel)
                 Spacer(Modifier.height(8.dp))
                 MonoText("Add photos or videos from the device picker. Your originals stay where they are.",
-                    color = colors.secondary, style = NothingTypography.BodySmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
+                    color = colors.secondary, style = NothingTypography.BodySmall, textAlign = TextAlign.Center, maxLines = 2)
                 Spacer(Modifier.height(15.dp))
                 NothingPill(onClick = onAdd, colors = colors, selected = true) { MonoText("ADD MEDIA", color = Color(0xFF000000)) }
             }
         }
     }
 
-    // ── Nothing media grid ──
     @OptIn(ExperimentalFoundationApi::class)
     @Composable
     private fun NothingMediaGrid(
@@ -689,7 +687,7 @@ class MainActivity : ComponentActivity() {
                 if (item.isVideo && settings.showVideoDuration) {
                     Text(formatDuration(item.duration), Modifier.align(Alignment.BottomEnd).padding(8.dp).clip(RoundedCornerShape(6.dp))
                         .background(Color(0xAA000000)).padding(horizontal = 6.dp, vertical = 3.dp),
-                        color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Medium, fontFamily = NothingTypography.Ntype82Mono)
+                        color = Color.White, style = TextStyle(fontSize = 10.sp, fontWeight = FontWeight.Medium, fontFamily = NothingTypography.Ntype82Mono))
                     Icon(Icons.Outlined.PlayArrow, "Video", tint = Color.White, modifier = Modifier.align(Alignment.BottomStart).padding(8.dp).size(18.dp))
                 }
                 if (favorite) Icon(Icons.Outlined.Favorite, "Favorite", tint = Color.White, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(16.dp))
@@ -699,7 +697,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // ── Nothing selection bar ──
     @Composable
     private fun NothingSelectionBar(
         items: List<MediaItem>, colors: PhotosColors, allItems: List<MediaItem>, selectedCount: Int,
@@ -753,7 +750,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // ── Nothing subpage header ──
     @Composable
     private fun SubpageHeader(title: String, colors: PhotosColors, dotDisplay: Boolean, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit) {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 10.dp, top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -766,7 +762,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // ── Nothing albums ──
     @Composable
     private fun NothingAlbumsContent(
         media: List<MediaItem>, store: PhotosStore, colors: PhotosColors, settings: AppSettings,
@@ -843,7 +838,7 @@ class MainActivity : ComponentActivity() {
                         row.forEach { album ->
                             val entries = media.filter { it.uri.toString() in album.uris }
                             val selectedCover = store.albumCover(album.id)?.let { uri -> entries.firstOrNull { it.uri.toString() == uri } }
-                            NothingAlbumCard(album.name, album.uris.size, selectedCover ?: entries.firstOrNull(), Icons.Outlined.Collections, colors, Modifier.weight(1f), custom = true,
+                            NothingAlbumCard(album.name, album.uris.size, selectedCover ?: entries.firstOrNull(), Icons.Outlined.Collections, colors, Modifier.weight(1f), custom = true, shape = AlbumShape.shapeFor(settings.albumShape),
                                 onClick = { onOpen(AlbumTarget(album.id, album.name, true, album.uris)) },
                                 onLongClick = { onRename(album) }, onRename = { onRename(album) }, onDelete = { onDelete(album) })
                         }
@@ -885,11 +880,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // ── Nothing explore ──
     @Composable
     private fun NothingStackContent(
         media: List<MediaItem>, settings: AppSettings, colors: PhotosColors,
-        onOpen: (MediaItem) -> Unit, onDismiss: (MediaItem) -> Unit,
+        onOpen: (MediaItem) -> Unit,
     ) {
         val stack = media.take(8)
         LazyColumn(contentPadding = PaddingValues(horizontal = PhotosSpacing.Screen, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -931,7 +925,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    // ── Nothing settings ──
     @Composable
     private fun NothingSettingsContent(settings: AppSettings, colors: PhotosColors, onUpdate: (AppSettings) -> Unit, onRepo: () -> Unit) {
         val context = LocalContext.current
@@ -944,7 +937,7 @@ class MainActivity : ComponentActivity() {
                 GlassCard(Modifier.fillMaxWidth(), colors) {
                     Row(Modifier.fillMaxWidth().clickable(onClick = onRepo), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.size(48.dp).clip(CircleShape).background(colors.raised), contentAlignment = Alignment.Center) {
-                            MonoText("N", color = colors.foreground, fontSize = 24.sp, fontWeight = FontWeight.Light)
+                            MonoText("N", color = colors.foreground, style = NothingTypography.BodySmall.copy(fontSize = 24.sp, fontWeight = FontWeight.Light))
                         }
                         Spacer(Modifier.width(14.dp))
                         MonoText("Maintained and owned by Neptunium", Modifier.weight(1f), color = colors.foreground, style = NothingTypography.Body)
@@ -975,7 +968,7 @@ class MainActivity : ComponentActivity() {
                             listOf(0xFFFFFFFF to "White", 0xFFFF453A to "Red", 0xFF7C83FF to "Periwinkle", 0xFF7BCFA5 to "Mint", 0xFFFFC857 to "Amber").forEach { (accent, accentName) ->
                                 val active = settings.accent == accent
                                 Box(Modifier.size(40.dp).clip(CircleShape).background(Color(accent)).clickable { onUpdate(settings.copy(accent = accent)) }
-                                    .semantics { role = Role.RadioButton; this.selected = active; contentDescription = "Accent colour $accentName" }
+                                    .semantics { role = Role.Tab; this.selected = active; contentDescription = "Accent colour $accentName" }
                                     .padding(if (active) 3.dp else 0.dp).clip(CircleShape).background(Color(accent)), contentAlignment = Alignment.Center) {
                                     if (active) Icon(Icons.Outlined.Check, "Selected accent", tint = if (accent == 0xFFFFFFFF) Color.Black else Color.White, modifier = Modifier.size(17.dp))
                                 }
@@ -990,7 +983,7 @@ class MainActivity : ComponentActivity() {
                             NothingIconButton(onClick = { onUpdate(settings.copy(columns = (settings.columns - 1).coerceAtLeast(2))) }, enabled = settings.columns > 2, colors = colors, size = 40.dp) {
                                 Icon(Icons.Outlined.Remove, "Fewer columns", tint = colors.foreground, modifier = Modifier.size(18.dp))
                             }
-                            MonoText("${settings.columns}", color = colors.foreground, modifier = Modifier.width(22.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = NothingTypography.Body)
+                            MonoText("${settings.columns}", color = colors.foreground, modifier = Modifier.width(22.dp), textAlign = TextAlign.Center, style = NothingTypography.Body)
                             NothingIconButton(onClick = { onUpdate(settings.copy(columns = (settings.columns + 1).coerceAtMost(5))) }, enabled = settings.columns < 5, colors = colors, size = 40.dp) {
                                 Icon(Icons.Outlined.Add, "More columns", tint = colors.foreground, modifier = Modifier.size(18.dp))
                             }
@@ -1040,7 +1033,7 @@ class MainActivity : ComponentActivity() {
                         MonoText("LOCAL BY DESIGN", color = colors.foreground, style = NothingTypography.SectionLabel)
                         Spacer(Modifier.height(6.dp))
                         MonoText("Photos reads media on this device for your library. It does not upload your photos or use analytics. Android controls the media access you grant.",
-                            color = colors.secondary, style = NothingTypography.BodySmall, lineHeight = 19.sp)
+                            color = colors.secondary, style = NothingTypography.BodySmall)
                     }
                 }
             }
@@ -1109,7 +1102,7 @@ class MainActivity : ComponentActivity() {
     private fun ConfirmDialog(title: String, message: String, action: String, colors: PhotosColors, onDismiss: () -> Unit, onConfirm: () -> Unit) {
         AlertDialog(onDismissRequest = onDismiss, containerColor = colors.surface,
             title = { MonoText(title, color = colors.foreground) },
-            text = { MonoText(message, color = colors.secondary, lineHeight = 19.sp) },
+            text = { MonoText(message, color = colors.secondary) },
             confirmButton = { TextButton(onClick = onConfirm) { MonoText(action, color = Color(0xFFFF453A)) } },
             dismissButton = { TextButton(onClick = onDismiss) { MonoText("CANCEL") } })
     }
@@ -1134,7 +1127,7 @@ class MainActivity : ComponentActivity() {
         Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
             Box(Modifier.fillMaxSize().background(Color.Black)) {
                 if (item.isVideo) {
-                    AndroidView(factory = { viewContext: android.content.Context ->
+                    AndroidView(factory = { viewContext ->
                         VideoView(viewContext).apply {
                             val controller = MediaController(viewContext)
                             controller.setAnchorView(this)
@@ -1145,8 +1138,7 @@ class MainActivity : ComponentActivity() {
                                 if (settings.autoPlayVideos) start()
                             }
                         }
-                    }, modifier = Modifier.fillMaxSize(), key = item.uri,
-                    onRelease = { view: android.view.View -> view.stopPlayback() })
+                    }, modifier = Modifier.fillMaxSize(), key = item.uri)
                 } else {
                     AsyncImage(item.uri, item.name, Modifier.fillMaxSize()
                         .graphicsLayer(scaleX = scale, scaleY = scale, translationX = offset.x, translationY = offset.y, transformOrigin = TransformOrigin.Center)
@@ -1174,8 +1166,8 @@ class MainActivity : ComponentActivity() {
                             Icon(Icons.Outlined.Close, "Close viewer", tint = Color.White, modifier = Modifier.size(20.dp))
                         }
                         Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
-                            MonoText(item.name.ifBlank { if (item.isVideo) "Video" else "Photo" }, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, fontFamily = NothingTypography.Ntype82Mono)
-                            MonoText(dateHeading(item.date), color = Color(0xFFBBBBBB), fontSize = 11.sp, fontFamily = NothingTypography.Ntype82Mono)
+                            MonoText(item.name.ifBlank { if (item.isVideo) "Video" else "Photo" }, color = Color.White, style = NothingTypography.BodySmall.copy(fontSize = 14.sp, fontFamily = NothingTypography.Ntype82Mono), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            MonoText(dateHeading(item.date), color = Color(0xFFBBBBBB), style = NothingTypography.BodySmall.copy(fontSize = 11.sp, fontFamily = NothingTypography.Ntype82Mono))
                         }
                         NothingIconButton(onClick = onFavorite, colors = colors, size = 44.dp) {
                             Icon(if (favorite) Icons.Outlined.Favorite else Icons.Outlined.FavoriteBorder, if (favorite) "Remove from favorites" else "Add to favorites", tint = if (favorite) colors.accent else Color.White, modifier = Modifier.size(20.dp))
@@ -1189,7 +1181,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                     Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color(0xB8000000)).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        MonoText("${(index + 1).coerceAtLeast(1)} / ${media.size}", Modifier.weight(1f).padding(start = 7.dp), color = Color.White, fontSize = 12.sp, fontFamily = NothingTypography.Ntype82Mono)
+                        MonoText("${(index + 1).coerceAtLeast(1)} / ${media.size}", Modifier.weight(1f).padding(start = 7.dp), color = Color.White, style = NothingTypography.BodySmall.copy(fontSize = 12.sp, fontFamily = NothingTypography.Ntype82Mono))
                         NothingIconButton(onClick = { detailsVisible = true }, colors = colors, size = 44.dp) {
                             Icon(Icons.Outlined.Info, "Media details", tint = Color.White, modifier = Modifier.size(20.dp))
                         }
