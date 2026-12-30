@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ContentAlignment
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,14 +15,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.Shape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -176,14 +173,6 @@ fun GlassCard(
                 RoundedCornerShape(PhotosSpacing.Radius),
             ),
         contentAlignment = Alignment.Center,
-    ) {
-        content()
-    }
-}
-
-/** Simpler glass surface (no clip) for full-screen chrome. */
-@Composable
-fun GlassSurface(
     modifier: Modifier = Modifier,
     colors: PhotosColors,
     content: @Composable () -> Unit,
@@ -296,8 +285,11 @@ fun NothingPill(
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            colors = TextButtonDefaults.textButtonColors(
+            colors = androidx.compose.material3.TextButtonColors(
                 foregroundColor = if (selected) Color(0xFF000000) else colors.accent,
+                backgroundColor = Color.Transparent,
+                disabledForegroundColor = colors.muted.copy(alpha = 0.5f),
+                disabledBackgroundColor = Color.Transparent,
             ),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, content = content)
@@ -327,7 +319,12 @@ fun NothingIconButton(
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier.fillMaxSize(),
-            colors = TextButtonDefaults.textButtonColors(foregroundColor = if (enabled) colors.foreground else colors.muted),
+            colors = androidx.compose.material3.TextButtonColors(
+                foregroundColor = if (enabled) colors.foreground else colors.muted,
+                backgroundColor = Color.Transparent,
+                disabledForegroundColor = colors.muted.copy(alpha = 0.5f),
+                disabledBackgroundColor = Color.Transparent,
+            ),
         ) {
             Box(contentAlignment = Alignment.Center, content = content)
         }
@@ -353,8 +350,8 @@ object AlbumShape {
     val Squircle = "squircle"
     val all = listOf(Rounded to "Rounded", Pill to "Pill", Square to "Square", Squircle to "Squircle")
 
-    fun shapeFor(key: String): Shape = when (key) {
-        Pill -> CircleShape
+    fun shapeFor(key: String): RoundedCornerShape = when (key) {
+        Pill -> RoundedCornerShape(50.0f)
         Square -> RoundedCornerShape(0.dp)
         Squircle -> RoundedCornerShape(12.dp)
         else -> RoundedCornerShape(PhotosSpacing.Radius) // Rounded

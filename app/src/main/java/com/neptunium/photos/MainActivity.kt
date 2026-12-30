@@ -33,7 +33,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.shape.Shape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -56,10 +55,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextAlign
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -600,7 +598,7 @@ class MainActivity : ComponentActivity() {
                 MonoText("YOUR PHOTOS STAY HERE", color = colors.foreground, style = NothingTypography.SectionLabel)
                 Spacer(Modifier.height(8.dp))
                 MonoText("Allow access to show your local photos and videos. Photos does not upload your library.",
-                    color = colors.secondary, style = NothingTypography.BodySmall, textAlign = TextAlign.Center, maxLines = 2)
+                    color = colors.secondary, style = NothingTypography.BodySmall, textAlign = androidx.compose.ui.text.TextAlign.Center, maxLines = 2)
                 Spacer(Modifier.height(16.dp))
                 NothingPill(onClick = onRequest, colors = colors) { MonoText("CHOOSE ACCESS", color = Color(0xFF000000)) }
                 Spacer(Modifier.height(8.dp))
@@ -634,7 +632,7 @@ class MainActivity : ComponentActivity() {
                 MonoText("THIS ALBUM IS EMPTY", color = colors.foreground, style = NothingTypography.SectionLabel)
                 Spacer(Modifier.height(8.dp))
                 MonoText("Add photos or videos from the device picker. Your originals stay where they are.",
-                    color = colors.secondary, style = NothingTypography.BodySmall, textAlign = TextAlign.Center, maxLines = 2)
+                    color = colors.secondary, style = NothingTypography.BodySmall, textAlign = androidx.compose.ui.text.TextAlign.Center, maxLines = 2)
                 Spacer(Modifier.height(15.dp))
                 NothingPill(onClick = onAdd, colors = colors, selected = true) { MonoText("ADD MEDIA", color = Color(0xFF000000)) }
             }
@@ -854,7 +852,7 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun NothingAlbumCard(
         title: String, count: Int, cover: MediaItem?, icon: androidx.compose.ui.graphics.vector.ImageVector,
-        colors: PhotosColors, modifier: Modifier = Modifier, shape: Shape = RoundedCornerShape(PhotosSpacing.Radius),
+        colors: PhotosColors, modifier: Modifier = Modifier, shape: RoundedCornerShape = RoundedCornerShape(PhotosSpacing.Radius),
         custom: Boolean = false,
         onLongClick: () -> Unit = {}, onRename: () -> Unit = {}, onDelete: () -> Unit = {}, onClick: () -> Unit,
     ) {
@@ -983,7 +981,7 @@ class MainActivity : ComponentActivity() {
                             NothingIconButton(onClick = { onUpdate(settings.copy(columns = (settings.columns - 1).coerceAtLeast(2))) }, enabled = settings.columns > 2, colors = colors, size = 40.dp) {
                                 Icon(Icons.Outlined.Remove, "Fewer columns", tint = colors.foreground, modifier = Modifier.size(18.dp))
                             }
-                            MonoText("${settings.columns}", color = colors.foreground, modifier = Modifier.width(22.dp), textAlign = TextAlign.Center, style = NothingTypography.Body)
+                            MonoText("${settings.columns}", color = colors.foreground, modifier = Modifier.width(22.dp), textAlign = androidx.compose.ui.text.TextAlign.Center, style = NothingTypography.Body)
                             NothingIconButton(onClick = { onUpdate(settings.copy(columns = (settings.columns + 1).coerceAtMost(5))) }, enabled = settings.columns < 5, colors = colors, size = 40.dp) {
                                 Icon(Icons.Outlined.Add, "More columns", tint = colors.foreground, modifier = Modifier.size(18.dp))
                             }
