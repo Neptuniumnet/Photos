@@ -25,5 +25,11 @@
 - Viewer video leak: `VideoView` now keys on URI and stops playback on disposal
 - Viewer crash guard when the viewed item leaves the media list
 
+### Documentation
+- Refreshed `README.md` with downloads, features, privacy, CI, and community links
+- Added `CONTRIBUTING.md` (setup, build commands, contribution workflow, coding guidelines, release notes)
+- Added `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1)
+- Added `AGENTS.md` with build instructions, file-by-file repository guide, architecture, and invariants
+
 ## 1.0.0
 - Initial release: local gallery, custom albums, favorites, trash, settings, system theme (AMOLED/light/dark)
