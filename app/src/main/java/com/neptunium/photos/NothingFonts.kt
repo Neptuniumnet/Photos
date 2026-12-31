@@ -30,4 +30,11 @@ object NothingFonts {
     val LetteraMono: FontFamily = FontFamily(
         Font(R.font.lettera_mono, weight = FontWeight.Normal),
     )
+
+    /** Inter - used when the user picks it for headlines. */
+    val Inter: FontFamily = FontFamily(
+        Font(R.font.inter, weight = FontWeight.Normal),
+        Font(R.font.inter, weight = FontWeight.Medium),
+        Font(R.font.inter, weight = FontWeight.SemiBold),
+    )
 }

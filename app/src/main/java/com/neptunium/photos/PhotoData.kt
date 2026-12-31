@@ -34,6 +34,12 @@ data class UserAlbum(val id: String, val name: String, val uris: Set<String>)
 
 enum class AppTheme { SYSTEM, LIGHT, DARK, AMOLED }
 
+enum class HeadlineFont(val label: String) {
+    NTYPE("Ntype"),
+    NDOT("Ndot"),
+    INTER("Inter"),
+}
+
 data class AppSettings(
     val theme: AppTheme = AppTheme.AMOLED,
     val accent: Long = 0xFFFFFFFF,
@@ -46,7 +52,7 @@ data class AppSettings(
     val showVideoDuration: Boolean = true,
     val autoPlayVideos: Boolean = false,
     val rememberAlbum: Boolean = true,
-    val dotDisplay: Boolean = true,
+    val headlineFont: HeadlineFont = HeadlineFont.NDOT,
     val albumShape: String = "rounded",
 )
 
@@ -65,7 +71,12 @@ class PhotosStore(context: Context) {
         showVideoDuration = preferences.getBoolean("show_video_duration", true),
         autoPlayVideos = preferences.getBoolean("autoplay_videos", false),
         rememberAlbum = preferences.getBoolean("remember_album", true),
-        dotDisplay = preferences.getBoolean("dot_display", true),
+        headlineFont = runCatching {
+            HeadlineFont.valueOf(
+                preferences.getString("headline_font", null)
+                    ?: if (preferences.getBoolean("dot_display", true)) HeadlineFont.NDOT.name else HeadlineFont.NTYPE.name
+            )
+        }.getOrDefault(HeadlineFont.NDOT),
         albumShape = preferences.getString("album_shape", "rounded") ?: "rounded",
     )
 
@@ -82,7 +93,7 @@ class PhotosStore(context: Context) {
             .putBoolean("show_video_duration", settings.showVideoDuration)
             .putBoolean("autoplay_videos", settings.autoPlayVideos)
             .putBoolean("remember_album", settings.rememberAlbum)
-            .putBoolean("dot_display", settings.dotDisplay)
+            .putString("headline_font", settings.headlineFont.name)
             .putString("album_shape", settings.albumShape)
             .apply()
     }
@@ -92,6 +103,15 @@ class PhotosStore(context: Context) {
     fun toggleFavorite(uri: Uri) {
         val next = favorites().toMutableSet().apply { if (!add(uri.toString())) remove(uri.toString()) }
         preferences.edit().putStringSet("favorites", next).apply()
+    }
+
+    fun secretUris(): Set<String> = preferences.getStringSet("secret_uris", emptySet()).orEmpty().toSet()
+    fun addSecret(uris: Collection<Uri>) {
+        if (uris.isEmpty()) return
+        preferences.edit().putStringSet("secret_uris", secretUris() + uris.map { it.toString() }).apply()
+    }
+    fun removeSecret(uris: Collection<String>) {
+        preferences.edit().putStringSet("secret_uris", secretUris() - uris.toSet()).apply()
     }
 
     fun albums(): List<UserAlbum> {
@@ -118,7 +138,29 @@ class PhotosStore(context: Context) {
     fun deleteAlbum(id: String) {
         val names = runCatching { JSONObject(preferences.getString("albums", "{}") ?: "{}") }.getOrDefault(JSONObject())
         names.remove(id)
-        preferences.edit().remove("album_$id").remove("album_cover_$id").putString("albums", names.toString()).apply()
+        val shapes = runCatching { JSONObject(preferences.getString("album_shapes", "{}") ?: "{}") }.getOrDefault(JSONObject())
+        shapes.remove(id)
+        preferences.edit()
+            .remove("album_$id")
+            .remove("album_cover_$id")
+            .putString("albums", names.toString())
+            .putString("album_shapes", shapes.toString())
+            .apply()
+    }
+
+    /** Per-album shape overrides, keyed by album id or built-in/folder key. */
+    fun albumShapes(): Map<String, String> {
+        val shapes = runCatching { JSONObject(preferences.getString("album_shapes", "{}") ?: "{}") }.getOrDefault(JSONObject())
+        return shapes.keys().asSequence().mapNotNull { key ->
+            val value = shapes.optString(key)
+            if (value.isBlank()) null else key to value
+        }.toMap()
+    }
+
+    fun setAlbumShape(key: String, shape: String?) {
+        val shapes = runCatching { JSONObject(preferences.getString("album_shapes", "{}") ?: "{}") }.getOrDefault(JSONObject())
+        if (shape == null) shapes.remove(key) else shapes.put(key, shape)
+        preferences.edit().putString("album_shapes", shapes.toString()).apply()
     }
 
     fun setAlbumItems(id: String, uris: Set<String>) {

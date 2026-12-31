@@ -9,10 +9,15 @@
 - No more "Google" Material look — Nothing glass surfaces, tinted accents, monospace labels
 
 ### Features
+- **Nothing-style blurred glass bottom pill** with Home, Albums and Favs (soft accent halo, translucent gradient, glass border, active-tab pill)
+- **Favs** destination and filter; Stack remains reachable from the Home app bar
+- **Secret Photos** vault in Settings → Security: unlock with fingerprint or phone passcode (BiometricPrompt on Android 10+, device credential fallback on Android 8–9). Secret items are hidden from the normal library and can be moved in/out from selection bars
+- **Selectable headline font** in Settings → Appearance: Ntype, Ndot or Inter (bundled Inter variable font)
 - **Stack** destination: a Material You-style heap of recent photos you can flick through and tap to open
-- **Customizable album shapes** (Material You): Rounded, Pill, Square, Squircle — set in Settings → Appearance
+- **Customizable album shapes** (Material You): Rounded, Pill, Square, Squircle — set a default in Settings → Appearance, and override the shape per album from each album's ⋮ menu (with reset to default)
 - Select all / deselect all in multi-selection bars
 - NDot dot-matrix text composable (`NDotText`) alongside canvas dot-matrix headings
+- Developer credit row: text only ("Maintained and developed by Neptunium"), removed the circular "N" logo
 
 ### Bug fixes
 - Media permission check now requires both images + video (API 33+) before showing the full library — previously granting only one permission reported access but returned an empty gallery

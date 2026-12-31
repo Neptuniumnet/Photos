@@ -9,9 +9,11 @@ AMOLED-black surfaces, frosted-glass cards, pill controls, dot-matrix NDot headi
 Nothing's real font files are bundled from [xeji01/nothingfont](https://github.com/xeji01/nothingfont):
 
 - `NType82Mono-Regular.otf` → `res/font/ntype82_mono.xml` (UI / body)
-- `NType82-Regular.otf` → `res/font/ntype82.xml` (headlines)
-- `Ndot55-Regular.otf` → `res/font/ndot.xml` (dot-matrix display)
+- `NType82-Regular.otf` → `res/font/ntype82.xml` (Ntype headlines)
+- `Ndot55-Regular.otf` → `res/font/ndot.xml` (Ndot dot-matrix display)
 - `LetteraMonoLL-Regular.otf` → `res/font/lettera_mono.xml` (secondary mono)
+
+Inter (`Inter[opsz,wght].ttf` from Google Fonts) is bundled as `res/font/inter.ttf` for the optional Inter headline style. Headline font is selectable in Settings → Ntype / Ndot / Inter.
 
 They load via `NothingFonts.kt` and `res/font/*.xml` — no extra steps needed.
 
@@ -19,13 +21,15 @@ App icon + outline logo are taken from `photos.png` / `photos logo.png` (mipmap 
 
 ## Features
 
-- Photos / Albums / **Stack** / Settings navigation
+- **Nothing-style blurred glass bottom pill** with Home, Albums and Favs
+- **Home / Albums / Favs** navigation, plus **Stack** from the Home app bar and Settings
 - Stack: Material You-style heap of recent photos — flick through, tap to open
-- Custom albums (organization only, originals stay put) with **customizable shapes**: Rounded, Pill, Square, Squircle
-- Favorites, screenshots, videos, recent, trash (Android media trash)
+- Custom albums (organization only, originals stay put) with **per-album customizable shapes**: Rounded, Pill, Square, Squircle — set a default in Settings and override any album from its ⋮ menu
+- **Secret Photos** vault (Settings → Security → Secret photos), protected by fingerprint or phone passcode; hidden items stay out of Home, Albums, Favs, Stack and search, and can be moved in/out from multi-selection
+- Favorites (including a dedicated Favs tab), screenshots, videos, recent, trash (Android media trash)
 - Select all / deselect all in multi-selection
 - Pinch-zoom viewer, swipe to next/prev, media details, share
-- Settings: theme (AMOLED/light/dark/system), accent colour, grid columns, spacing, album shape, dot-matrix headings
+- Settings: theme (AMOLED/light/dark/system), accent colour, grid columns, spacing, album shape, **headline font (Ntype / Ndot / Inter)**, Secret Photos, developer credit
 - Local by design — no uploads, no analytics
 
 ## Bug fixes
