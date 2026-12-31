@@ -56,11 +56,12 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextAlign
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -504,8 +505,8 @@ class MainActivity : ComponentActivity() {
                     }
                 } else {
                     if (dotDisplay) DotMatrixTitle(title, colors.foreground, Modifier.weight(1f), dotSize = 2.4.dp)
-                    else NDotText(title, Modifier.weight(1f), color = colors.foreground, fontSize = 26.dp, letterSpacing = (-1.0).dp)
-                    Row(modifier = Modifier.width(8.dp))
+                    else NDotText(title, Modifier.weight(1f), color = colors.foreground, fontSize = 26.sp, letterSpacing = (-1.0).sp)
+                    Spacer(Modifier.width(8.dp))
                     Row(content = actions)
                     NothingIconButton(onClick = onSearch, colors = colors, size = 40.dp) {
                         Icon(Icons.Outlined.Search, "Search", tint = colors.foreground, modifier = Modifier.size(20.dp))
@@ -756,7 +757,7 @@ class MainActivity : ComponentActivity() {
                 Icon(Icons.Outlined.ArrowBack, "Back", tint = colors.foreground, modifier = Modifier.size(20.dp))
             }
             if (dotDisplay) DotMatrixTitle(title, colors.foreground, Modifier.weight(1f), dotSize = 2.2.dp)
-            else NDotText(title, Modifier.weight(1f), color = colors.foreground, fontSize = 24.dp, letterSpacing = (-0.8).dp)
+            else NDotText(title, Modifier.weight(1f), color = colors.foreground, fontSize = 24.sp, letterSpacing = (-0.8).sp)
             Row(content = actions)
         }
     }
@@ -927,10 +928,10 @@ class MainActivity : ComponentActivity() {
     @Composable
     private fun NothingSettingsContent(settings: AppSettings, colors: PhotosColors, onUpdate: (AppSettings) -> Unit, onRepo: () -> Unit) {
         val context = LocalContext.current
-        LazyColumn(contentPadding = PaddingValues(horizontal = PhotosSpacing.Screen, top = 10.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(PhotosSpacing.Control)) {
+        LazyColumn(contentPadding = PaddingValues(start = PhotosSpacing.Screen, top = 10.dp, end = PhotosSpacing.Screen, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(PhotosSpacing.Control)) {
             item {
                 if (settings.dotDisplay) DotMatrixTitle("Settings", colors.foreground, Modifier.padding(start = 4.dp, bottom = 6.dp), dotSize = 2.0.dp)
-                else NDotText("Settings", Modifier.padding(start = 4.dp, bottom = 6.dp), color = colors.foreground, fontSize = 22.dp)
+                else NDotText("Settings", Modifier.padding(start = 4.dp, bottom = 6.dp), color = colors.foreground, fontSize = 22.sp)
             }
             item {
                 GlassCard(Modifier.fillMaxWidth(), colors) {

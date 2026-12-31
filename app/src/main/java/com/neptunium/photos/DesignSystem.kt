@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ContentAlignment
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,7 +21,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -35,6 +33,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.contentDescription
@@ -141,8 +140,8 @@ fun NDotText(
     text: String,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.onSurface,
-    fontSize: Dp = 28.dp,
-    letterSpacing: Dp = (-1.0).dp,
+    fontSize: TextUnit = 28.sp,
+    letterSpacing: TextUnit = (-1.0).sp,
 ) {
     Text(
         text = text,
@@ -295,11 +294,8 @@ fun NothingPill(
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            colors = TextButtonDefaults.textButtonColors(
-                foregroundColor = if (selected) Color(0xFF000000) else colors.accent,
-            ),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, content = content)
+            Row(verticalAlignment = Alignment.CenterVertically) { content() }
         }
     }
 }
@@ -326,11 +322,8 @@ fun NothingIconButton(
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier.fillMaxSize(),
-            colors = TextButtonDefaults.textButtonColors(
-                foregroundColor = if (enabled) colors.foreground else colors.muted,
-            ),
         ) {
-            Box(contentAlignment = Alignment.Center, content = content)
+            Box(contentAlignment = Alignment.Center) { content() }
         }
     }
 }
