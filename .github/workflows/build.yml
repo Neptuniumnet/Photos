@@ -45,14 +45,14 @@ jobs:
         id: changelog
         run: |
           # Capture the "## Unreleased" section (everything until the next "## " heading)
-          awk '/^## Unreleased/{p=1; next} /^## /{p=0} p' CHANGELOG.md > /tmp/opencode/release-notes.md || true
-          if [ ! -s /tmp/opencode/release-notes.md ]; then
-            echo "Automated build from ${GITHUB_SHA}" > /tmp/opencode/release-notes.md
+          awk '/^## Unreleased/{p=1; next} /^## /{p=0} p' CHANGELOG.md > ${RUNNER_TEMP}/release-notes.md || true
+          if [ ! -s ${RUNNER_TEMP}/release-notes.md ]; then
+            echo "Automated build from ${GITHUB_SHA}" > ${RUNNER_TEMP}/release-notes.md
           fi
           # Escape for GitHub Actions env (newlines -> %0A, % -> %25, \r -> %0D)
-          notes="$(sed -e 's/%/%25/g' -e $'s/\r/%0D/g' -e $'s/\n/%0A/g' /tmp/opencode/release-notes.md)"
+          notes="$(sed -e 's/%/%25/g' -e $'s/\r/%0D/g' -e $'s/\n/%0A/g' ${RUNNER_TEMP}/release-notes.md)"
           echo "notes=${notes}" >> "$GITHUB_OUTPUT"
-          echo "notes_file=/tmp/opencode/release-notes.md" >> "$GITHUB_OUTPUT"
+          echo "notes_file=${RUNNER_TEMP}/release-notes.md" >> "$GITHUB_OUTPUT"
 
       - name: Publish APKs to GitHub Release
         if: github.event_name == 'push'
