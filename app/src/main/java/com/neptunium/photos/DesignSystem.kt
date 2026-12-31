@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ContentAlignment
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -173,6 +175,14 @@ fun GlassCard(
                 RoundedCornerShape(PhotosSpacing.Radius),
             ),
         contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+/** Simpler glass surface for full-screen chrome. */
+@Composable
+fun GlassSurface(
     modifier: Modifier = Modifier,
     colors: PhotosColors,
     content: @Composable () -> Unit,
@@ -285,11 +295,8 @@ fun NothingPill(
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-            colors = androidx.compose.material3.TextButtonColors(
+            colors = TextButtonDefaults.textButtonColors(
                 foregroundColor = if (selected) Color(0xFF000000) else colors.accent,
-                backgroundColor = Color.Transparent,
-                disabledForegroundColor = colors.muted.copy(alpha = 0.5f),
-                disabledBackgroundColor = Color.Transparent,
             ),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, content = content)
@@ -319,11 +326,8 @@ fun NothingIconButton(
             onClick = onClick,
             enabled = enabled,
             modifier = Modifier.fillMaxSize(),
-            colors = androidx.compose.material3.TextButtonColors(
+            colors = TextButtonDefaults.textButtonColors(
                 foregroundColor = if (enabled) colors.foreground else colors.muted,
-                backgroundColor = Color.Transparent,
-                disabledForegroundColor = colors.muted.copy(alpha = 0.5f),
-                disabledBackgroundColor = Color.Transparent,
             ),
         ) {
             Box(contentAlignment = Alignment.Center, content = content)

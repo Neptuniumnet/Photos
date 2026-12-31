@@ -1,7 +1,7 @@
 package com.neptunium.photos
 
-import androidx.compose.ui.text.FontFamily
-import androidx.compose.ui.text.FontStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 
 object NothingFonts {
